@@ -16,6 +16,8 @@
     <uses-permission android:name="org.khronos.openxr.permission.OPENXR"/>
     <uses-permission android:name="org.khronos.openxr.permission.OPENXR_SYSTEM"/>
     <uses-permission android:name="com.oculus.permission.HAND_TRACKING"/>
+    <!-- PICO: hand tracking permission (PICO OS). -->
+    <uses-permission android:name="com.picovr.permission.HAND_TRACKING"/>
     <queries>
         <provider android:authorities="org.khronos.openxr.runtime_broker;org.khronos.openxr.system_runtime_broker"/>
         <intent><action android:name="org.khronos.openxr.OpenXRRuntimeService"/></intent>
@@ -26,6 +28,10 @@
         <meta-data android:name="com.oculus.vr.focusaware" android:value="true"/>
         <meta-data android:name="com.oculus.handtracking.version" android:value="V2.0"/>
         <meta-data android:name="com.oculus.intent.category.VR" android:value="vr_only"/>
+        <!-- PICO: the launcher starts the app as an immersive VR app; controllers and hands are both inputs (without controller=1 PICO treats a hand-tracking app as hands only). -->
+        <meta-data android:name="pvr.app.type" android:value="vr"/>
+        <meta-data android:name="handtracking" android:value="1"/>
+        <meta-data android:name="controller" android:value="1"/>
         <!-- OS splash: the shell shows assets/vr_splash.png instead of its generic loading void from launch until the app's first frame (host.json app.splash, tools/pack.mjs). -->
         <meta-data android:name="com.oculus.ossplash" android:value="${osSplash}"/>
         <activity android:name="android.app.NativeActivity" android:exported="true"
@@ -39,6 +45,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="com.oculus.intent.category.VR"/>
+                <category android:name="org.khronos.openxr.intent.category.IMMERSIVE_HMD"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>

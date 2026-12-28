@@ -53,7 +53,13 @@ bool OpenXrDevice::createInstance(android_app* app) {
   auto has = [&](const char* name) { for (auto& p : props) if (!strcmp(p.extensionName, name)) return true; return false; };
 #ifdef __ANDROID__
   std::vector<const char*> exts = { XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME, XR_KHR_OPENGL_ES_ENABLE_EXTENSION_NAME };
-  { std::string all; for (auto& p : props) { all += all.empty() ? "" : " "; all += p.extensionName; } HOST_LOGI("OpenXR runtime extensions: %s", all.c_str()); }
+  // In chunks: logcat cuts a line at about 1000 characters and drops bursts of lines, and PICO's runtime lists dozens.
+  HOST_LOGI("OpenXR runtime extensions: %u", n);
+  { std::string line; int part = 0;
+    for (size_t i = 0; i < props.size(); ++i) {
+      line += line.empty() ? "" : " "; line += props[i].extensionName;
+      if (line.size() > 600 || i + 1 == props.size()) { HOST_LOGI("runtime ext %d: %s", ++part, line.c_str()); line.clear(); }
+    } }
 #else
   // Desktop (the Linux host on Monado / WiVRn, WP-18b): the host's EGL context through XR_MNDX_egl_enable, the only
   // EGL binding a desktop runtime offers. The graphics requirements still come from a KHR enable extension (the

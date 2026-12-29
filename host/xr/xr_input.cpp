@@ -141,6 +141,24 @@ void XrInput::sync(XrSession sess, XrSpace base, XrTime time, XrInputState& out)
           o[0] = jl[j].pose.position.x; o[1] = jl[j].pose.position.y; o[2] = jl[j].pose.position.z;
           o[3] = jl[j].pose.orientation.x; o[4] = jl[j].pose.orientation.y; o[5] = jl[j].pose.orientation.z; o[6] = jl[j].pose.orientation.w; o[7] = jl[j].radius;
         }
+        // PICO keeps the controller's actions active (its last pose, frozen) after the player puts it down and the system
+        // has gone over to hands, so isActive never gives the hand its turn. A held controller sits at the wrist: with
+        // the wrist away from it and nothing touched on it, the input is the hand.
+        if (hs.active) {
+          const float* w = hs.joints[XR_HAND_JOINT_WRIST_EXT];
+          const float gx = w[0] - hs.grip.pos[0], gy = w[1] - hs.grip.pos[1], gz = w[2] - hs.grip.pos[2];
+          bool touched = false;
+          for (int i = 0; i < 8; ++i) touched = touched || hs.buttonPressed[i] || hs.buttonTouched[i];
+          const bool away = !touched && (!hs.grip.valid || gx * gx + gy * gy + gz * gz > 0.25f * 0.25f);
+          // The poses jump for a few frames around a switch: the hand takes over (or gives back) after 150 ms of the
+          // same answer. A touched controller is the controller's at once.
+          if (away == handMode_[h]) handSince_[h] = time;
+          else if (touched || time - handSince_[h] > 150000000) { handMode_[h] = away; handSince_[h] = time; }
+          if (handMode_[h]) {
+            hs.active = false; hs.grip.valid = false; hs.aim.valid = false;
+            hs.axes[2] = 0; hs.axes[3] = 0;
+          }
+        }
         if (h == 0 && (++aimDbg_ % 180) == 0) HOST_LOGD("hand0 aim status 0x%x pose %.2f %.2f %.2f / %.2f %.2f %.2f %.2f  wrist %.2f %.2f %.2f", (unsigned)aim.status, aim.aimPose.position.x, aim.aimPose.position.y, aim.aimPose.position.z, aim.aimPose.orientation.x, aim.aimPose.orientation.y, aim.aimPose.orientation.z, aim.aimPose.orientation.w, jl[XR_HAND_JOINT_WRIST_EXT].pose.position.x, jl[XR_HAND_JOINT_WRIST_EXT].pose.position.y, jl[XR_HAND_JOINT_WRIST_EXT].pose.position.z);
         if (handAim_ && (aim.status & XR_HAND_TRACKING_AIM_VALID_BIT_FB)) {
           hs.pinching = aim.status & XR_HAND_TRACKING_AIM_INDEX_PINCHING_BIT_FB; hs.pinchStrength = aim.pinchStrengthIndex;
@@ -170,6 +188,8 @@ void XrInput::sync(XrSession sess, XrSpace base, XrTime time, XrInputState& out)
           hs.grip.quat[0] = pj[3]; hs.grip.quat[1] = pj[4]; hs.grip.quat[2] = pj[5]; hs.grip.quat[3] = pj[6];
         }
       } else memset(hs.jointValid, 0, sizeof hs.jointValid);
+      const int mode = (hs.active ? 1 : 0) | (hs.handTracked ? 2 : 0);
+      if (mode != inputMode_[h]) { inputMode_[h] = mode; HOST_LOGI("input %s: controller %d, hand joints %d", h == 0 ? "left" : "right", mode & 1, mode >> 1); }
     }
   }
 }

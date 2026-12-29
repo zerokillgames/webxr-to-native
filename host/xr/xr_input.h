@@ -45,6 +45,9 @@ class XrInput {
   PFN_xrCreateHandTrackerEXT pfnCreateTracker_ = nullptr;
   PFN_xrDestroyHandTrackerEXT pfnDestroyTracker_ = nullptr;
   PFN_xrLocateHandJointsEXT pfnLocateJoints_ = nullptr;
+  bool handMode_[2] = {false, false};  // the hand has taken over from a controller still reported active
+  XrTime handSince_[2] = {0, 0};
+  int inputMode_[2] = {-1, -1};  // last logged: bit 0 controller, bit 1 hand joints
   int aimDbg_ = 0;
 };
 

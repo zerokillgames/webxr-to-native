@@ -277,6 +277,7 @@ class OpenXrDevice {
   bool extThread_ = false; PFN_xrVoidFunction pfnSetThread_ = nullptr;
   bool extTimespec_ = false; PFN_xrVoidFunction pfnTimeToTimespec_ = nullptr; double clockOriginMs_ = 0; bool clockOrigin_ = false; double lastDisplayMs_ = -1;
   bool extRefresh_ = false, extFoveation_ = false, extHand_ = false, extColorSpace_ = false, extHandAim_ = false, extSwapUpdate_ = false;
+  bool extPicoController_ = false;  // XR_BD_controller_interaction: PICO routes its controllers only through its own profile
   PFN_xrEnumerateDisplayRefreshRatesFB pfnEnumRates_ = nullptr;
   PFN_xrGetDisplayRefreshRateFB pfnGetRate_ = nullptr;
   PFN_xrRequestDisplayRefreshRateFB pfnReqRate_ = nullptr;

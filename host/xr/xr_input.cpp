@@ -7,7 +7,7 @@ namespace host {
 
 static XrPath path(XrInstance inst, const char* s) { XrPath p = XR_NULL_PATH; xrStringToPath(inst, s, &p); return p; }
 
-bool XrInput::create(XrInstance inst, XrSession sess, bool handTracking, bool handAim) {
+bool XrInput::create(XrInstance inst, XrSession sess, bool handTracking, bool handAim, bool picoController) {
   inst_ = inst; sess_ = sess; handTracking_ = handTracking; handAim_ = handAim && handTracking;
   XrActionSetCreateInfo si{XR_TYPE_ACTION_SET_CREATE_INFO};
   strcpy(si.actionSetName, "gameplay"); strcpy(si.localizedActionSetName, "Gameplay"); si.priority = 0;
@@ -46,6 +46,13 @@ bool XrInput::create(XrInstance inst, XrSession sess, bool handTracking, bool ha
   sb.countSuggestedBindings = (uint32_t)b.size(); sb.suggestedBindings = b.data();
   XrResult r = xrSuggestInteractionProfileBindings(inst, &sb);
   if (XR_FAILED(r)) HOST_LOGW("suggest touch_controller bindings failed %d", (int)r);
+  // PICO 4 (XR_BD_controller_interaction): the runtime accepts the Touch bindings above but never routes its own
+  // controllers to them, so the same actions are bound again on PICO's profile, whose paths match Touch's.
+  if (picoController) {
+    sb.interactionProfile = path(inst, "/interaction_profiles/bytedance/pico4_controller");
+    r = xrSuggestInteractionProfileBindings(inst, &sb);
+    if (XR_FAILED(r)) HOST_LOGW("suggest pico4_controller bindings failed %d", (int)r); else HOST_LOGI("input: PICO 4 controller profile bound");
+  }
 #ifndef __ANDROID__
   // Desktop runtimes (linux/: Monado's simulated controllers, any device without a Touch mapping) also get the
   // Khronos simple controller: select is the trigger (the runtime turns the click into 0/1), menu the menu button.

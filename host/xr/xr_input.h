@@ -26,7 +26,7 @@ struct XrInputState {
 
 class XrInput {
  public:
-  bool create(XrInstance inst, XrSession sess, bool handTracking, bool handAim);
+  bool create(XrInstance inst, XrSession sess, bool handTracking, bool handAim, bool picoController = false);
   void destroy();
   bool attach();  // after session creation: attach the action set
   void sync(XrSession sess, XrSpace base, XrTime time, XrInputState& out);

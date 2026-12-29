@@ -88,6 +88,7 @@ bool OpenXrDevice::createInstance(android_app* app) {
   if (sharpen_ != SharpenMode::kOff) opt(XR_FB_COMPOSITION_LAYER_SETTINGS_EXTENSION_NAME, extLayerSettings_);
   opt(XR_EXT_HAND_TRACKING_EXTENSION_NAME, extHand_);
   opt(XR_FB_HAND_TRACKING_AIM_EXTENSION_NAME, extHandAim_);
+  opt("XR_BD_controller_interaction", extPicoController_);
   opt(XR_FB_COLOR_SPACE_EXTENSION_NAME, extColorSpace_);
   if (auxEnabled_) {  // host.json xr.layers: compositor layers beside the projection layer; a quad layer is core OpenXR
     opt(XR_KHR_COMPOSITION_LAYER_EQUIRECT2_EXTENSION_NAME, extEquirect2_);
@@ -243,7 +244,7 @@ bool OpenXrDevice::createSession(Egl& egl) {
   enumerateRefreshRates();
   scene_.init(instance_, session_, sceneExt_);
   anchors_.init(instance_, session_, anchorExt_);
-  if (!input_.create(instance_, session_, extHand_, extHandAim_)) HOST_LOGW("input setup failed; continuing without controllers");
+  if (!input_.create(instance_, session_, extHand_, extHandAim_, extPicoController_)) HOST_LOGW("input setup failed; continuing without controllers");
   renderModels_.create(instance_, session_, extRenderModel_, extInteractionModel_);
   return true;
 }

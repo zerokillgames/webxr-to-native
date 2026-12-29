@@ -46,12 +46,15 @@ export class File extends Blob { constructor(parts, name, opts = {}) { super(par
 // A script's blob URL is also kept by the host (host/js/worker.cpp blobPut), so a worker of any realm can start from it:
 // in a browser a page's blob URL works in its workers too. Scripts only: a JavaScript type, or no type and at most 1 MB.
 const sharedBlob = (obj) => typeof obj?._bytes === 'function' && (/(java|ecma)script/i.test(obj.type) || (obj.type === '' && obj.size <= 1 << 20))
+const moduleBlob = (obj) => typeof obj?._bytes === 'function' && /(java|ecma)script/i.test(obj.type)
 export function createObjectURL(obj) {
   const u = `blob:${globalThis.location?.origin ?? 'https://app.local'}/${crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)}`; objectURLs.set(u, obj)
   if (sharedBlob(obj)) globalThis.__native?.worker?.blobPut?.(u, obj._bytes())
+  // import(blobURL), and a static import of one from another module: host/js/modules.cpp reads the source from this table.
+  if (moduleBlob(obj)) (globalThis.__hostModuleSources ??= Object.create(null))[u] = decodeUtf8(obj._bytes())
   return u
 }
-export function revokeObjectURL(u) { if (objectURLs.has(u) && sharedBlob(objectURLs.get(u))) globalThis.__native?.worker?.blobDel?.(u); objectURLs.delete(u) }
+export function revokeObjectURL(u) { if (objectURLs.has(u) && sharedBlob(objectURLs.get(u))) globalThis.__native?.worker?.blobDel?.(u); if (globalThis.__hostModuleSources) delete globalThis.__hostModuleSources[u]; objectURLs.delete(u) }
 export function lookupObjectURL(u) { return objectURLs.get(String(u).split('#')[0]) }
 
 // A minimal ReadableStream: one-shot pull of enqueued chunks; enough for Response.body and WebAssembly.instantiateStreaming.

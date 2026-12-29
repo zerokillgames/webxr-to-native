@@ -203,3 +203,13 @@ test('fetch of a URL that does not parse rejects', async () => {
   await assert.rejects(p, TypeError)
   assert.equal(calls, 0)
 })
+
+test('a JavaScript blob URL is importable: its source is in the table the module loader reads, until revoked', async () => {
+  const { Blob, createObjectURL, revokeObjectURL } = await import('../src/fetch/index.js')
+  const js = createObjectURL(new Blob(['export const a = "ñ"'], { type: 'text/javascript' }))
+  const other = createObjectURL(new Blob(['x'], { type: 'image/png' }))
+  assert.equal(globalThis.__hostModuleSources[js], 'export const a = "ñ"')
+  assert.equal(other in globalThis.__hostModuleSources, false)
+  revokeObjectURL(js)
+  assert.equal(js in globalThis.__hostModuleSources, false)
+})

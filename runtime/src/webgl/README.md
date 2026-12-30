@@ -244,7 +244,8 @@ counts, sets the draw id before each draw — `glUniform1i(drawIdLoc, i)` when
   `UNPACK_ALIGNMENT` / `ROW_LENGTH` / `SKIP_*` pass through and are read to
   lay rows out as GL will. Not applied to typed-array 3D uploads or when `SKIP_*` is
   non-zero (the source is passed as is). An image source, including a 3D one, is flipped:
-  Wonderland's texture-array upload sets `UNPACK_FLIP_Y_WEBGL`. **Image sources**: any object with
+  Wonderland's texture-array upload sets `UNPACK_FLIP_Y_WEBGL`. An `ImageBitmap` is not: as in WebGL, neither the
+  flip nor the premultiply applies to one. **Image sources**: any object with
   numeric `width`, `height` and `__rgba` (a `Uint8Array` or `ArrayBuffer` of
   `width * height * 4` bytes, top-down RGBA8 — bottom-up when
   `__rgbaBottomUp` is true — straight alpha unless `__premultiplied` is true)

@@ -25,6 +25,8 @@ export function makeImageBitmap(g) {
       this.__rgba = rgba
       this.__premultiplied = !!premultiplied
     }
+    // Uploaded as it was decoded: WebGL's flip and premultiply unpack parameters do not apply to one (webgl/pixels.js).
+    get __asDecoded() { return true }
     close() { this.width = 0; this.height = 0; this.__rgba = null }
     get [Symbol.toStringTag]() { return 'ImageBitmap' }
   }

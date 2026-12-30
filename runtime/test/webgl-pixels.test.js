@@ -5,7 +5,7 @@ import { fakeGL, last } from './webgl-fake-gl.js'
 import { install } from '../src/webgl/index.js'
 import { GL } from '../src/webgl/constants.gen.js'
 import { rewriteDrawId } from '../src/webgl/shader-rewrite.js'
-import { bytesPerPixel } from '../src/webgl/pixels.js'
+import { bytesPerPixel, prepareImageUpload, UploadScratch } from '../src/webgl/pixels.js'
 
 function host() {
   const gl = fakeGL()
@@ -243,4 +243,12 @@ test('a sub-rectangle reaching past the source is zero there; one that matches t
   ctx.pixelStorei(ctx.UNPACK_SKIP_PIXELS, 0)
   ctx.texSubImage2D(ctx.TEXTURE_2D, 0, 0, 0, 4, 3, ctx.RGBA, ctx.UNSIGNED_BYTE, img)
   assert.equal(last(gl, 'texSubImage2D')[9], img.__rgba)
+})
+
+test('an ImageBitmap is uploaded as decoded: the flip and premultiply unpack parameters do not apply to it', () => {
+  const rgba = Uint8Array.of(10, 20, 30, 128, 40, 50, 60, 255)  // two rows of one pixel
+  const state = { flipY: true, premultiply: true, alignment: 4, skipPixels: 0, skipRows: 0 }
+  const upload = (source) => { const u = prepareImageUpload(state, source, GL.RGBA, GL.UNSIGNED_BYTE, new UploadScratch()); const at = u.srcOffset ?? 0; return Array.from(u.data.subarray(at, at + 8)) }
+  assert.deepEqual(upload({ width: 1, height: 2, __rgba: rgba, __asDecoded: true }), Array.from(rgba))
+  assert.deepEqual(upload({ width: 1, height: 2, __rgba: rgba }), [40, 50, 60, 255, 5, 10, 15, 128])  // an image or a canvas: both applied
 })

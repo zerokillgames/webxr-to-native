@@ -165,10 +165,14 @@ export function prepareImageUpload(state, source, format, type, scratch, warn, r
   let comps = COMPONENTS.get(format)
   if (comps === undefined || format === GL.RGBA_INTEGER || format === GL.RGB_INTEGER || format === GL.RG_INTEGER || format === GL.RED_INTEGER ||
       format === GL.DEPTH_COMPONENT || format === GL.DEPTH_STENCIL) { format = GL.RGBA; comps = 4 }
-  const premul = state.premultiply && !source.__premultiplied
+  // WebGL ignores UNPACK_FLIP_Y_WEBGL and UNPACK_PREMULTIPLY_ALPHA_WEBGL for an ImageBitmap: createImageBitmap's options
+  // decided both. three.js counts on it and does not set them before uploading one (GLTFLoader's textures), so the
+  // values left by the last canvas came out here as a model with its texture upside down.
+  const flipY = !!state.flipY && !source.__asDecoded
+  const premul = state.premultiply && !source.__premultiplied && !source.__asDecoded
   const bottomUp = !!source.__rgbaBottomUp
   // Rows already bottom-up are what flipY asks for: flip only when the two disagree (none for three's flipY=true).
-  const flip = h > 1 && !!state.flipY !== bottomUp
+  const flip = h > 1 && flipY !== bottomUp
   // A window of a persistent bitmap (a canvas's dirty rect) is the bitmap itself from the rectangle's first pixel,
   // read at the bitmap's row length (context.js _sourceUpload sets ROW_LENGTH from this): no second buffer, no readback.
   if (win && format === GL.RGBA && !premul && !flip && ((stride * 4) % state.alignment) === 0 &&
@@ -183,7 +187,7 @@ export function prepareImageUpload(state, source, format, type, scratch, warn, r
   const out = scratch.get(total)
   const n = Math.max(0, Math.min(w, W - sx))   // the pixels of each row that lie inside the source
   for (let y = 0; y < h; y++) {
-    const top = state.flipY ? sy + h - 1 - y : sy + y   // the source row, counted from its top
+    const top = flipY ? sy + h - 1 - y : sy + y   // the source row, counted from its top
     const row = bottomUp ? H - 1 - top : top              // where that row is stored
     let d = y * rowBytes
     if (row < 0 || row >= H || sx < 0 || n < w) out.fill(0, d, d + rowBytes)

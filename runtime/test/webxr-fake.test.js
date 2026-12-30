@@ -128,9 +128,10 @@ export function clearHand(input, hand) {
 export const ALL_FEATURES = { optionalFeatures: ['local-floor', 'bounded-floor', 'layers', 'hand-tracking'] }
 
 // install() against a fresh global object carrying node's EventTarget/Event/DOMException.
-export function harness(xrConfig = {}, xrOver = {}) {
+export function harness(xrConfig = {}, xrOver = {}, systemName = 'test') {
   const xr = fakeXr(xrOver)
   const native = fakeNative({ xr, config: { web: { origin: 'https://app.local', entry: 'assets/index.js' }, xr: xrConfig } })
+  native.info = { ...native.info, systemName }
   // navigator.permissions as dom-lite installs it before webxr/ (which answers { name: 'scene' } itself)
   const g = { __native: native, EventTarget, Event, DOMException, console, navigator: { permissions: { query: (d) => Promise.resolve({ state: 'prompt' }) } } }
   const { xr: system, ctx } = install(g)

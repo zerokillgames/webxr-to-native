@@ -442,7 +442,7 @@ leaves one off carries none of its native code or permissions, and its page does
 | `xr.invalidate` | `true` | discard depth after each frame (saves bandwidth on tilers) |
 | `xr.invalidateLayerDepth` | `false` | with `xr.invalidate`: also discard, after each frame, the depth and stencil of every framebuffer a projection layer's `colorTexture` is attached to (a tiler then skips storing them). Not for a page that keeps depth from one frame to the next (`xr.clearFrame: false`) or samples the depth texture it attached there |
 | `xr.baseSpace` | `stage` | `local-floor`: the base space is `XR_EXT_local_floor` where the runtime has it |
-| `xr.controllerProfiles` | Touch's | the WebXR input profiles the page sees for the controllers, most specific first |
+| `xr.controllerProfiles` | Touch's; on a PICO 4, `pico-4` or `pico-4u` | the WebXR input profiles the page sees for the controllers, most specific first |
 | `xr.sharedSpaces` | `false` | the `shared` feature and reference space: asks the runtime for colocation discovery and anchor sharing, and adds their two permissions to the manifest ([Shared spaces](#shared-spaces)) |
 | `xr.renderModels` | `false` | the runtime's own controller models (`XR_EXT_render_model`) as `XRFrame.getRenderModel(inputSource)` |
 | `xr.layers` | `false` | WebXR Layers' quad, cylinder and equirect layers as OpenXR compositor layers (cylinder and equirect where the runtime lists `XR_KHR_composition_layer_cylinder` / `_equirect2`). Off: `createQuadLayer` and `createCylinderLayer` throw `NotSupportedError` (three.js then draws its layers into the eye buffer) and there is no `createEquirectLayer`. `adb shell setprop debug.webxr.layers 1` (or `0`) overrides it |

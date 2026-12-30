@@ -171,6 +171,9 @@ export function install(g) {
   // xr.controllerProfiles names other controllers with the same layout (the runtime maps them onto the Touch
   // bindings): the page sees those profiles, most specific first, instead (the Steam Frame's, on SteamVR).
   const named = Array.isArray(config().controllerProfiles) ? config().controllerProfiles.filter((p) => typeof p === 'string' && p) : []
+  // A PICO says which one it is in its system name; its controllers have the same layout.
+  const headset = String(native?.info?.systemName ?? '')
+  if (!named.length && /pico\s*4/i.test(headset)) named.push(/ultra|4u/i.test(headset) ? 'pico-4u' : 'pico-4', 'generic-trigger-squeeze-thumbstick')
   const controllerConfig = named.length
     ? { ...oculusTouchV3, profileId: named[0], fallbackProfileIds: named.slice(1) }
     : { ...oculusTouchV3, fallbackProfileIds: ['oculus-touch-v2', 'oculus-touch', 'generic-trigger-squeeze-thumbstick'] }

@@ -335,3 +335,17 @@ test("a runtime whose aim +X already follows the grip's (SteamVR's) keeps its ai
   for (let i = 0; i < 4; i++) near(q2[i] * sign2, aim[i], 1e-4)
   assert.ok(gp)
 })
+
+test('a PICO says which controllers it has; host.json has the last word', async () => {
+  const first = async (config, systemName) => {
+    const h = harness(config, {}, systemName)
+    const { s } = await session(h)
+    setController(h.input, 0)
+    h.tick()
+    return s.inputSources[0].profiles[0]
+  }
+  assert.equal(await first({}, 'PICO 4 HMD'), 'pico-4')
+  assert.equal(await first({}, 'PICO 4 Ultra HMD'), 'pico-4u')
+  assert.equal(await first({ controllerProfiles: ['valve-frame-controller'] }, 'PICO 4 HMD'), 'valve-frame-controller')
+  assert.equal(await first({}, 'Meta Quest 3'), 'oculus-touch-v3')
+})
